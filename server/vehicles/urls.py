@@ -8,5 +8,4 @@ from vehicles.views import (
 urlpatterns = [
     path('', view=VehicleListCreateView.as_view(), name='vehicles'),
     path('<int:pk>/', VehicleDetailView.as_view(), name='vehicles-detail'),
-
 ]

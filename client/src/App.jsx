@@ -12,6 +12,7 @@ import TripLogs from './Pages/TripLogs'
 import Trips from './Pages/Trips'
 import Admin from './Pages/Admin'
 import PublicOnlyRoute from './auth/PublicOnlyRoute'
+import VehicleFormPage from './Pages/VehicleFormPage'
 
 function App() {
   
@@ -31,6 +32,8 @@ function App() {
         <Route path='/dashboard' element={<ProtectedRoute><Dashboard /></ProtectedRoute>} />
         <Route path='/request-vehicle' element={<ProtectedRoute><MyRequests /></ProtectedRoute>} />
         <Route path='/create-request' element={<ProtectedRoute><NewRequests /></ProtectedRoute>} />
+        <Route path='/create-vehicle' element={<ProtectedRoute><VehicleFormPage /></ProtectedRoute>} />
+        <Route path='/edit-vehicle/:id' element={<ProtectedRoute><VehicleFormPage /></ProtectedRoute>} />
         <Route path='/approval' element={<ProtectedRoute><Approval /></ProtectedRoute>} />
         <Route path='/assignment' element={
           <ProtectedRoute> 
