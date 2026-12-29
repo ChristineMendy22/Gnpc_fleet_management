@@ -1,32 +1,52 @@
 import React, { useEffect, useRef, useState } from 'react'
 import AppLayout from '../layout/AppLayout'
 import { Car, Plus, Wrench } from 'lucide-react'
-import {VEHICLES } from '../data/dummyData'
+// import {VEHICLES } from '../data/dummyData'
 import api from '../api/api'
+import StatusBadge from '../components/StatusBadge'
+import { useNavigate } from 'react-router-dom'
 
 const Admin = () => {
     const [activeTab, setActiveTab] = useState('user')
     const [users, setUsers] = useState([])
+    const [vehicles, setVehicles] = useState([])
     const [message, setMessage] = useState('')
     const [selectedUser, setSelectedUser]  = useState(null)
     const [mode, setMode] = useState('add') // 'add' or 'edit'
 
     const [loading, setLoading] = useState(true)
+    const navigate = useNavigate()
+
+    const getUsers = async () => {
+        setLoading(true);
+        try {
+            const response = await api.get('auth/users/');
+            setUsers(response.data);
+        } catch (error) {
+            console.error("Error fetching users:", error);
+        } finally {
+            setLoading(false);
+        }
+    };
+
+    const getVehicles = async () => {
+        setLoading(true);
+        try {
+            const response = await api.get('vehicles/');
+            setVehicles(response.data);
+        } catch (error) {
+            console.error("Error fetching vehicles:", error);
+        } finally {
+            setLoading(false);
+        }
+    }
 
     useEffect(() => {
-        const fetchUsers = async () => {
-            setLoading(true);
-            try {
-                const response = await api.get('auth/users/');
-                setUsers(response.data);
-            } catch (error) {
-                console.error("Error fetching users:", error);
-            } finally {
-                setLoading(false);
-            }
-        };
-        fetchUsers();
+        getUsers();
+        getVehicles();
     }, []); 
+
+    
 
     const [showUserForm, setShowUserForm] = useState(false)
 
@@ -80,6 +100,16 @@ const Admin = () => {
         setMode('edit')
         setShowUserForm(true)
         console.log('selected', selectedUser);
+    }
+
+    const handleCreateVehicle = () => {
+        // router.push({name: 'create-vehicle'})
+        navigate('/create-vehicle')
+    }
+
+    const handleEditVehicle = (vehicleId) => {
+        // console.log(vehicleId);
+        navigate(`/edit-vehicle/${vehicleId}`)
     }
 
     setTimeout(() => {
@@ -346,13 +376,14 @@ const Admin = () => {
                  <button
                     type="button"
                     className="ml-auto flex mb-2 items-center gap-1.5 rounded-md bg-green-700 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-green-900"
+                    onClick={handleCreateVehicle}
                 >
                     <Plus size={16} /> Add Vehicle
                 </button>
            </div>
            
             <div className="grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3">
-                {VEHICLES.map((v) => (
+                {vehicles.map((v) => (
                     <div key={v.id} className="rounded-lg border border-slate-200 bg-white p-5 shadow-sm transition-shadow hover:shadow-md">
                         <div className="flex items-start justify-between">
                             <div className="flex items-center gap-3">
@@ -361,33 +392,34 @@ const Admin = () => {
                                 </div>
                                 <div>
                                     <div className="text-sm font-semibold text-slate-800">{v.id}</div>
-                                    <div className="text-xs text-slate-400">{v.model}</div>
+                                    <div className="text-xs text-slate-400">{v.model_name}</div>
                                 </div>
                             </div>
                             
                         </div>
                 
                         <div className="mt-4">
-                            <span className={`inline-flex items-center rounded-full px-2.5 py-1 text-xs font-medium ${STATUS_STYLES[v.status] ?? "bg-slate-100 text-slate-600"}`}>
-                            {v.status}
-                            </span>
+                           
+                            <StatusBadge status={v.status} />
                         </div>
                 
-                        <div className="mt-4 space-y-2 text-xs text-slate-500">
-                            <div className="flex items-center gap-1.5">
-                                <Wrench size={12} className="text-slate-400" /> Last service: {v.lastService}
-                            </div>
-                        </div>
                 
-                        {v.assignedTo && (
+                        {v.assigned_to && (
                             <div className="mt-4 flex items-center gap-2 rounded-md bg-slate-50 px-3 py-2 text-xs text-slate-600">
                                 <div className="flex h-6 w-6 items-center justify-center rounded-full bg-green-600 text-[10px] font-semibold text-white">
-                                    {v.assignedTo.split(" ").map((n) => n[0]).join("")}
+                                    {v.assigned_to_name.split(" ").map((n) => n[0]).join("")}
                                 </div>
-                                Currently driven by {v.assignedTo}
+                                Currently driven by {v.assigned_to_name}
                             </div>
                         )}
-                
+
+                        <button
+                            type="button"
+                            onClick={() => handleEditVehicle(v.id)}
+                            className="mt-4 w-full rounded-md border border-slate-200 py-2 text-xs font-medium text-slate-600 transition-colors hover:bg-slate-50"
+                        >
+                            View details
+                        </button> 
                     </div>
                 ))}
         </div>
